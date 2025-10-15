@@ -1,0 +1,48 @@
+import socket
+from contextlib import closing
+from concurrent.futures import ThreadPoolExecutor, as_completed
+
+def is_port_open(ip: str, port: int, timeout_seconds: float = 1.0) -> bool:
+    with closing(socket.socket(socket.AF_INET, socket.SOCK_STREAM)) as sock:
+        sock.settimeout(timeout_seconds)
+        return sock.connect_ex((ip, port)) == 0
+
+def main():
+    try:
+        target_ip = input("Enter target IP: ").strip()
+        start_port = int(input("Enter start port: ").strip())
+        end_port = int(input("Enter end port: ").strip())
+
+        if start_port < 1 or end_port > 65535 or start_port > end_port:
+            print("Invalid port range. Use 1..65535 and ensure start <= end.")
+            return
+
+        timeout_sec = 1.0
+        total_ports = end_port - start_port + 1
+        max_workers = min(100, total_ports)  # cap threads to something reasonable
+
+        print(f"Scanning ports {start_port} to {end_port} on {target_ip} with {max_workers} threads...")
+
+        results = {}
+        with ThreadPoolExecutor(max_workers=max_workers) as executor:
+            future_to_port = {
+                executor.submit(is_port_open, target_ip, port, timeout_sec): port
+                for port in range(start_port, end_port + 1)
+            }
+            for future in as_completed(future_to_port):
+                port = future_to_port[future]
+                try:
+                    results[port] = future.result()
+                except Exception as e:
+                    results[port] = False  # treat errors as closed/unknown
+                    print(f"Error on port {port}: {e}")
+
+        # Print results in ascending order
+        for port in range(start_port, end_port + 1):
+            print(f"Port {port} is {'OPEN' if results.get(port, False) else 'CLOSED'}")
+
+    except ValueError:
+        print("Please enter valid integer values for ports.")
+
+if __name__ == "__main__":
+    main()
