@@ -1,48 +1,38 @@
-import socket
-from contextlib import closing
-from concurrent.futures import ThreadPoolExecutor, as_completed
-
-def is_port_open(ip: str, port: int, timeout_seconds: float = 1.0) -> bool:
-    with closing(socket.socket(socket.AF_INET, socket.SOCK_STREAM)) as sock:
-        sock.settimeout(timeout_seconds)
-        return sock.connect_ex((ip, port)) == 0
-
-def main():
-    try:
-        target_ip = input("Enter target IP: ").strip()
-        start_port = int(input("Enter start port: ").strip())
-        end_port = int(input("Enter end port: ").strip())
-
-        if start_port < 1 or end_port > 65535 or start_port > end_port:
-            print("Invalid port range. Use 1..65535 and ensure start <= end.")
-            return
-
-        timeout_sec = 1.0
-        total_ports = end_port - start_port + 1
-        max_workers = min(100, total_ports)  # cap threads to something reasonable
-
-        print(f"Scanning ports {start_port} to {end_port} on {target_ip} with {max_workers} threads...")
-
-        results = {}
-        with ThreadPoolExecutor(max_workers=max_workers) as executor:
-            future_to_port = {
-                executor.submit(is_port_open, target_ip, port, timeout_sec): port
-                for port in range(start_port, end_port + 1)
-            }
-            for future in as_completed(future_to_port):
-                port = future_to_port[future]
-                try:
-                    results[port] = future.result()
-                except Exception as e:
-                    results[port] = False  # treat errors as closed/unknown
-                    print(f"Error on port {port}: {e}")
-
-        # Print results in ascending order
-        for port in range(start_port, end_port + 1):
-            print(f"Port {port} is {'OPEN' if results.get(port, False) else 'CLOSED'}")
-
-    except ValueError:
-        print("Please enter valid integer values for ports.")
-
-if __name__ == "__main__":
-    main()
+Nama	Email	KTP	Tanggal Lahir	No HP	No HP 2	No HP 3 (format HR)
+Andari D	wilder.javan17@uob.co.id	3172062805810000	18-Jan-78	62-812-8201-333	0812-8201-345	+62 (812) 8201333
+Arief RH	arabella.mitchell99@uob.co.id	3173046607730000	10-Dec-84	62-857-1576-3456	0857-1576-1234	+62 (857) 15763456
+Stephanie V	powers.misti46@uob.co.id	3173060405830000	5-Aug-82	62-819-0505-5555	0819-0505-1234	+62 (819) 5055555
+Febryana R	addyson.zapata95@uob.co.id	3173025605000000	8-Jul-88	62-812-8973-2345	0812-8973-0987	+62 (812) 89732345
+Jessica DK	sorensen.selma42@uob.co.id	3521102301920000	24-Sep-90	62-852-1741-3245	0852-1741-0987	+62 (852) 17413245
+Luki YH	hand.william7@uob.co.id	3276021612740000	27-Dec-86	62-812-9933-5432	0812-9933-2345	+62 (812) 99335432
+Margaret T	kaden.gallo71@uob.co.id	2171115206949000	18-May-89	62-812-9526-5454	0812-9526-4567	+62 (812) 95265454
+Priska A	knight.claudette18@uob.co.id	3174062812470000	26-Sep-92	62-812-9411-5678	0812-9411-7890	+62 (812) 94115678
+Muhammad AN	lin.tiffany32@uob.co.id	3273050401910000	18-Feb-85	62-856-2178-222	0856-2178-654	+62 (856) 2178222
+Joko P	rosario.kalyn75@uob.co.id	3273077110360000	18-Feb-87	62-856-1649-333	0856-1649-345	+62 (856) 1649333
+Maudi M	whitfield.judah83@uob.co.id	3273055212890000	22-Dec-85	62-811-8242-444	0811-8242-678	+62 (811) 8242444
+Nanik NP	marcelino.byers63@uob.co.id	3204084706880000	7-May-90	62-821-1411-5454	0821-1411-9867	+62 (821) 14115454
+Rosita N	connell.hailey32@uob.co.id	5171046504930000	8-Dec-95	62-878-5276-5678	0878-5276-3456	+62 (878) 52765678
+Sherly S	helene.lujan1@uob.co.id	3302254210510000	28-Jul-71	62-878-7719-7676	0878-7719-3948	+62 (878) 77197676
+Syafira AH	barlow.jesus79@uob.co.id	3312155901900000	17-Feb-80	62-811-1801-987	0811-1801-456	+62 (811) 1801987
+Yohana B	jared.robinson18@uob.co.id	3172065412370000	11-Jul-88	62-819-3212-3589	0819-3212-3344	+62 (819) 32123589
+Henky B	villalobos.floy11@uob.co.id	3276040110670000	3-Jan-86	62-815-9755-222	0815-9755-999	+62 (815) 9755222
+Sinthia P	shirlee.hastings83@uob.co.id	3174064110480000	12-Oct-81	62-813-1036-1357	0813-1036-8888	+62 (813) 10361357
+Stephanie T	rosalie.bowles99@uob.co.id	7372031105850000	3-Oct-92	62-811-9698-333	0811-9698-777	+62 (811) 9698333
+Yuliana S	shaffer.kevin34@uob.co.id	3275041803900000	10-Jun-86	62-813-2299-0912	0813-2299-6453	+62 (813) 2299912
+Imbang PS	cabrera.kieran66@uob.co.id	3671012004900000	5-May-84	62-812-1225-354	0812-1225-234	+62 (812) 1225354
+Arief PS	chelsea.amaya21@uob.co.id	3171010108920000	30-Aug-89	62-878-7394-6789	0878-7394-9966	+62 (878) 73946789
+Ferrent A	shepherd.brenton45@uob.co.id	3372041902600000	27-Jun-85	62-852-7132-2345	0852-7132-2345	+62 (852) 71322345
+Nani HS	cecilia.velasquez64@uob.co.id	3674073001920000	14-Aug-72	62-813-1025-6512	0813-1025-2365	+62 (813) 10256512
+Tasya RF	buckley.ottis33@uob.co.id	1207236203020000	5-Jan-80	62-815-1462-3487	0815-1462-2467	+62 (815) 14623487
+Allisha A	langston.malcolm6@uob.co.id	7371100503010010	20-Jun-86	62-818-7524-24	0818-7534-21	+62 (818) 752424
+Anastasia SM	chappell.cathy38@uob.co.id	3309170408949000	8-Jul-71	62-811-1193-336	0811-1193-098	+62 (811) 1193336
+Djuandi T	oran.kyle3@uob.co.id	3578114307890000	9-Jul-89	62-817-6693-248	0817-6693-787	+62 (817) 6693248
+Erick DS	boyer.freddie55@uob.co.id	3173024709750000	6-May-95	62-812-9534-9802	0812-9534-9876	+62 (812) 95349802
+Johanes CW	kenney.juliana55@uob.co.id	1471090211870040	15-Jul-92	62-877-7978-2376	0877-7978-5467	+62 (877) 79782376
+Kevin S	nataly.stover16@uob.co.id	3173056909510000	6-Jul-84	62-812-2410-2345	0812-2410-3465	+62 (812) 24102345
+Kireina GS	foreman.pasquale42@uob.co.id	1871125509970000	13-May-97	62-817-0075-343	0817-0075-345	+62 (817) 75343
+Nathania S	dutton.vernice89@uob.co.id	3175021406710000	20-Dec-92	62-821-1255-2345	0821-1255-9845	+62 (821) 12552345
+Octavianus S	brandon.juancarlos95@uob.co.id	3208320501800000	14-Apr-86	62-815-7428-2345	0815-7428-3456	+62 (815) 74282345
+Shinta DS	roberta.friend95@uob.co.id	2171126808819000	21-Oct-70	62-817-6888-654	0817-6888-545	+62 (817) 6888654
+Stevania C	metzger.berniece21@uob.co.id	3294856808819000	20-Sep-88	62-811-1258-25	0811-1328-33	+62 (811) 125825
+Wenny W	precious.dennis79@uob.co.id	3174426875819000	30-Jan-93	62-877-5556-2718	0877-5556-4545	+62 (877) 55562718
